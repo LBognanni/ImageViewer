@@ -364,7 +364,7 @@ public sealed class ImagePipeline : IImageWindow, IDisposable
         if (image == null)
             return null;
         return new ImageHandle(path, ImageTier.Full, image,
-            new ImageInfo(image.Width, image.Height, SKEncodedOrigin.TopLeft, false), SKColors.Black);
+            new ImageInfo(image.Width, image.Height, SKEncodedOrigin.TopLeft, false), SKColors.Black, isBroken: true);
     }
 
     /// <summary>

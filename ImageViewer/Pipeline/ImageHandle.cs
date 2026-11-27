@@ -18,8 +18,10 @@ public sealed class ImageHandle
 {
     private int _references = 1;
 
-    public ImageHandle(string path, ImageTier tier, SKImage image, ImageInfo source, SKColor background, bool hasTransparency = false)
+    public ImageHandle(string path, ImageTier tier, SKImage image, ImageInfo source, SKColor background, bool hasTransparency = false,
+        bool isBroken = false)
     {
+        IsBroken = isBroken;
         HasTransparency = hasTransparency;
         Path = path;
         Tier = tier;
@@ -34,6 +36,11 @@ public sealed class ImageHandle
     public ImageInfo Source { get; }
     public SKColor Background { get; }
     public bool HasTransparency { get; }
+
+    /// <summary>
+    /// The placeholder for a file that couldn't be decoded, so its size isn't the file's
+    /// </summary>
+    public bool IsBroken { get; }
     public long Bytes => (long)Image.Width * Image.Height * 4;
 
     /// <summary>

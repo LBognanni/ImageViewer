@@ -41,6 +41,17 @@ public sealed class ImageSurface : Avalonia.Controls.Control
     public decimal DefaultZoom { get; set; }
 
     /// <summary>
+    /// The first image of the current file is up, so its size is known
+    /// </summary>
+    public event Action? CurrentImageChanged;
+
+    /// <summary>
+    /// The current file's original size, upright, or null until it's decoded or if it can't be
+    /// </summary>
+    public (int Width, int Height)? CurrentSize =>
+        _image == null || _image.Path != _path || _image.IsBroken ? null : ViewGeometry.DisplaySize(_image.Source, 0);
+
+    /// <summary>
     /// How see-through the image is. Separate from <c>Opacity</c>, which doesn't apply to custom drawing.
     /// </summary>
     public double ImageOpacity
@@ -156,10 +167,15 @@ public sealed class ImageSurface : Avalonia.Controls.Control
                 }
                 else
                 {
+                    var newFile = _image?.Path != best.Path;
                     _image?.Release();
                     _image = best;
                     RequestFullIfNeeded();
                     InvalidateVisual();
+                    if (newFile)
+                    {
+                        CurrentImageChanged?.Invoke();
+                    }
                 }
             }
         }

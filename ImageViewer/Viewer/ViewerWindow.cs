@@ -154,6 +154,7 @@ public sealed class ViewerWindow : Window
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         _surface.DoubleTapped += (_, _) => ToggleFullScreen();
         _navigator.CurrentChanged += ShowCurrent;
+        _surface.CurrentImageChanged += UpdateTitle;
         _pipeline.ImageReady += path => Dispatcher.UIThread.Post(() => _surface.OnImageReady(path));
         Opened += OnOpened;
         Activated += OnActivated;
@@ -186,9 +187,18 @@ public sealed class ViewerWindow : Window
     private void ShowCurrent()
     {
         var current = _navigator.Current;
-        Title = current == null ? "Image Viewer" : $"{Path.GetFileName(current)} - Image Viewer";
         _surface.Show(current, _navigator.Upcoming);
+        UpdateTitle();
         _player.Play(current);
+    }
+
+    private void UpdateTitle()
+    {
+        var current = _navigator.Current;
+        var size = _surface.CurrentSize;
+        Title = current == null ? "Image Viewer"
+            : size == null ? $"{Path.GetFileName(current)} - Image Viewer"
+            : $"{Path.GetFileName(current)} [{size.Value.Width}x{size.Value.Height}] - Image Viewer";
     }
 
     private async void ListFolder()

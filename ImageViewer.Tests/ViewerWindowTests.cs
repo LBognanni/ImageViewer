@@ -106,11 +106,18 @@ public class ViewerWindowTests
         Dispatcher.UIThread.RunJobs();
     }
 
+    /// <summary>
+    /// The file named in the title. Its size follows once it's decoded, which may not have happened yet.
+    /// </summary>
+    private string ShownFile() => _sut.Title!.Split(' ')[0];
+
     [AvaloniaTest]
-    public void ShowsTheFileInTheTitle()
+    public void ShowsTheFileAndItsSizeInTheTitle()
     {
         Open();
-        Assert.That(_sut.Title, Is.EqualTo("a.jpg - Image Viewer"));
+        Pump(() => _sut.Title == "a.jpg [1200x800] - Image Viewer");
+        Press(PhysicalKey.ArrowRight);
+        Pump(() => _sut.Title == "b.jpg [1200x800] - Image Viewer");
     }
 
     [AvaloniaTest]
@@ -118,10 +125,10 @@ public class ViewerWindowTests
     {
         Open();
         Press(PhysicalKey.ArrowRight);
-        Assert.That(_sut.Title, Is.EqualTo("b.jpg - Image Viewer"));
+        Assert.That(ShownFile(), Is.EqualTo("b.jpg"));
         Press(PhysicalKey.ArrowLeft);
         Press(PhysicalKey.ArrowLeft);
-        Assert.That(_sut.Title, Is.EqualTo("c.jpg - Image Viewer"));
+        Assert.That(ShownFile(), Is.EqualTo("c.jpg"));
     }
 
     [AvaloniaTest]
@@ -129,7 +136,7 @@ public class ViewerWindowTests
     {
         Open();
         Press(PhysicalKey.J);
-        Assert.That(_sut.Title, Is.EqualTo("a.jpg - Image Viewer"));
+        Assert.That(ShownFile(), Is.EqualTo("a.jpg"));
     }
 
     [AvaloniaTest]
@@ -229,7 +236,7 @@ public class ViewerWindowTests
         Press(PhysicalKey.D);
         Pump(() => _navigator.Count == 2);
         Assert.That(_trash.Trashed, Is.EqualTo(new[] { first }));
-        Assert.That(_sut.Title, Is.EqualTo("b.jpg - Image Viewer"));
+        Assert.That(ShownFile(), Is.EqualTo("b.jpg"));
     }
 
     [AvaloniaTest]
@@ -406,7 +413,7 @@ public class ViewerWindowTests
     {
         Open();
         Press(PhysicalKey.S);
-        Assert.That(_sut.Title, Is.EqualTo("a.jpg - Image Viewer"));
+        Assert.That(ShownFile(), Is.EqualTo("a.jpg"));
     }
 
     [AvaloniaTest]
